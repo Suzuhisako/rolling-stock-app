@@ -1,0 +1,7 @@
+flask
+google-cloud-aiplatform[adk,agent_engines]
+google-cloud-firestore
+pydantic
+python-dotenv
+Pillow
+gunicorn

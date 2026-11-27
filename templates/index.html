@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <title>防災備蓄ストック管理（最小構成）</title>
+  <style>
+    body { font-family: sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; background: #f7f8fa; color: #222; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    h1 { font-size: 1.25rem; margin: 0 0 12px; }
+    h2 { font-size: 1.05rem; margin: 0 0 10px; }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 0.85rem; margin-bottom: 4px; font-weight: bold; }
+    input, select, button { font-size: 1rem; padding: 8px 10px; border-radius: 6px; border: 1px solid #ccc; }
+    input[type="text"], input[type="date"], select { width: 100%; box-sizing: border-box; }
+    button { cursor: pointer; background: #1a73e8; color: #fff; border: none; font-weight: bold; }
+    button.secondary { background: #5f6368; }
+    button.minus-btn { background: #e67c00; padding: 6px 12px; font-size: 0.9rem; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+    .item-row:last-child { border-bottom: none; }
+    .alert-soon { background: #fff4e5; border-left: 4px solid #e67c00; padding-left: 10px; }
+    .alert-expired { background: #fdecea; border-left: 4px solid #d93025; padding-left: 10px; }
+    .meta { font-size: 0.85rem; color: #555; margin-top: 3px; }
+    #status { font-size: 0.9rem; color: #1a73e8; margin: 8px 0; min-height: 1.2em; }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      color: #1e293b;
+      background: #f8fafc;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Expiration-date alert banner */
+    .expiry-alert {
+      display: none;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      color: #7f1d1d;
+      font-size: 0.95rem;
+    }
+
+    .expiry-alert.warn-only {
+      border-color: #fcd34d;
+      background: #fffbeb;
+      color: #78350f;
+    }
+
+    .expiry-alert p {
+      margin: 0 0 6px;
+    }
+
+    .expiry-alert p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Mobile-friendly card & button layout */
+    .stock-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .stock-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    button,
+    input,
+    select {
+      font-size: 16px; /* Prevents automatic iOS Safari zoom on focus */
+    }
+
+    button {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .stock-card {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+      }
+
+      .stock-actions {
+        width: 100%;
+      }
+
+      .stock-actions button {
+        flex: 1;
+        width: 100%;
+      }
+    }    
+  </style>
+</head>
+<body>
+  <h1>📦 防災備蓄ストック管理</h1>
+
+  <!-- 1. 撮影＆AI読み取り＋保存 -->
+  <div class="card">
+    <h2>📷 撮影して登録</h2>
+    <div class="field">
+      <!--<label>品目・期限の写真</label>-->
+
+      <!-- Direct rear camera on mobile (and file picker fallback on desktop) -->
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;" />
+      <!-- Existing photo library / folder picker (no capture attribute) -->
+      <input type="file" id="libraryInput" accept="image/*" style="display: none;" />
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+        <label for="cameraInput" class="secondary" style="flex: 1; min-width: 140px; text-align: center; font-size: 1.05rem; font-weight: 600; padding: 14px 12px; border: 2px solid #94a3b8; border-radius: 10px; background-color: #f8fafc; cursor: pointer; margin: 0;">
+          📷 カメラで撮影
+        </label>
+        <label for="libraryInput" class="secondary" style="flex: 1; min-width: 140px; text-align: center; font-size: 1.05rem; font-weight: 600; padding: 14px 12px; border: 2px solid #94a3b8; border-radius: 10px; background-color: #f8fafc; cursor: pointer; margin: 0;">
+          🖼️ 写真から選ぶ
+        </label>
+        <div id="fileNameDisplay" class="meta" style="width: 100%; font-size: 0.9rem; margin-top: 2px;">
+          未選択
+        </div>
+      </div>
+
+      <button type="button" class="secondary" id="analyzeBtn" style="display: none; margin-top: 8px;">再解析する</button>
+      <div id="status"></div>
+    </div>
+
+    <form action="/items" method="post">
+      <div class="field">
+        <label for="item_name">品目名</label>
+        <input type="text" id="item_name" name="item_name" required placeholder="例：アルファ米 五目ごはん" />
+      </div>
+      <div class="field">
+        <label for="expiration_date">食べ切る目安日（期限）</label>
+        <input type="date" id="expiration_date" name="expiration_date" />
+      </div>
+      <div class="field">
+        <label for="quantity">数量</label>
+        <input type="number" id="quantity" name="quantity" value="1" min="1" required />
+      </div>
+      <div class="field">
+        <label for="category">カテゴリ</label>
+        <select id="category" name="category">
+          <option value="食料">食料</option>
+          <option value="水・飲料">水・飲料</option>
+          <option value="生活用品">生活用品</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <button type="submit" style="width: 100%;">ストックに保存</button>
+    </form>
+  </div>
+
+  <!-- 2. 在庫一覧＆ -1 ボタン -->
+  <div id="expiry-alert" class="expiry-alert" role="alert" style="display: none;"></div>
+
+  <div class="card">
+    <h2>📋 備蓄一覧（期限が近い順）</h2>
+    {% if items %}
+      {% for item in items %}
+        {% set alert_class = "" %}
+        {% if item.days_left is not none %}
+          {% if item.days_left < 0 %}
+            {% set alert_class = "alert-expired" %}
+          {% elif item.days_left <= 30 %}
+            {% set alert_class = "alert-soon" %}
+          {% endif %}
+        {% endif %}
+        <div class="item-row {{ alert_class }}"
+             data-item-id="{{ item.id }}"
+             data-item-name="{{ item.item_name }}"
+             data-expiration-date="{{ item.expiration_date or '' }}"
+             data-quantity="{{ item.quantity or 0 }}"
+             data-days-left="{{ item.days_left if item.days_left is not none else '' }}">
+          <div>
+            <div><strong>{{ item.item_name }}</strong>（残り <strong class="item-qty">{{ item.quantity }}</strong>）</div>
+            <div class="meta">
+              {{ item.category }} / 期限：{{ item.expiration_date or "未設定" }}
+              {% if item.days_left is not none %}
+                {% if item.days_left < 0 %}
+                  ・<strong>期限切れ（{{ -item.days_left }}日経過）</strong>
+                {% elif item.days_left <= 30 %}
+                  ・<strong>あと {{ item.days_left }} 日（要注意！）</strong>
+                {% else %}
+                  ・あと {{ item.days_left }} 日
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+          <form action="/items/{{ item.id }}/decrement" method="post" class="decrement-form" style="margin: 0;">
+            <button type="submit" class="minus-btn">-1</button>
+          </form>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="meta">まだ登録されていません。上のフォームから追加してみてください。</p>
+    {% endif %}
+  </div>
+
+  <script>
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const cameraInput = document.getElementById("cameraInput");
+    const libraryInput = document.getElementById("libraryInput");
+    const fileNameDisplay = document.getElementById("fileNameDisplay");
+    const statusEl = document.getElementById("status");
+
+    let isAnalyzing = false;
+    let activeFile = null;
+
+    function setAnalyzeButtonState(state) {
+      if (!analyzeBtn) return;
+
+      if (state === "hidden") {
+        analyzeBtn.style.display = "none";
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "再解析する";
+      } else if (state === "loading") {
+        analyzeBtn.style.display = "";
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = "解析中...";
+      } else if (state === "retry") {
+        analyzeBtn.style.display = "";
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "再解析する";
+      }
+    }
+
+    async function runAnalysis() {
+      if (isAnalyzing) return;
+
+      if (!activeFile) {
+        if (statusEl) statusEl.textContent = "先に写真を選択または撮影してください。";
+        setAnalyzeButtonState("hidden");
+        return;
+      }
+
+      isAnalyzing = true;
+      setAnalyzeButtonState("loading");
+      if (statusEl) statusEl.textContent = "AIが画像から品目と期限を読み取り中...";
+
+      const formData = new FormData();
+      formData.append("image", activeFile);
+
+      try {
+        const res = await fetch("/api/analyze", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) {
+          if (statusEl) statusEl.textContent = data.error || "読み取りエラーが発生しました。";
+          return;
+        }
+        if (data.item_name) document.getElementById("item_name").value = data.item_name;
+        if (data.expiration_date) document.getElementById("expiration_date").value = data.expiration_date;
+        if (data.quantity) document.getElementById("quantity").value = data.quantity;
+        if (data.category) document.getElementById("category").value = data.category;
+        if (statusEl) statusEl.textContent = "読み取り完了！内容を確認して「ストックに保存」を押してください。";
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "通信エラー: " + err;
+      } finally {
+        isAnalyzing = false;
+        setAnalyzeButtonState("retry");
+      }
+    }
+
+    function bindFileInput(inputEl) {
+      if (!inputEl) return;
+      inputEl.addEventListener("change", () => {
+        const file = inputEl.files && inputEl.files[0];
+        if (file) {
+          activeFile = file;
+          if (fileNameDisplay) fileNameDisplay.textContent = file.name;
+          runAnalysis();
+        } else if (!activeFile) {
+          if (fileNameDisplay) fileNameDisplay.textContent = "未選択";
+          setAnalyzeButtonState("hidden");
+        }
+      });
+    }
+
+    if (analyzeBtn && (cameraInput || libraryInput)) {
+      setAnalyzeButtonState("hidden");
+      bindFileInput(cameraInput);
+      bindFileInput(libraryInput);
+      analyzeBtn.addEventListener("click", runAnalysis);
+    }
+
+    const ALERT_SOON_DAYS = 14; // Change to 7, 14, or 30 as needed
+
+    function parseDaysLeft(item) {
+      if (typeof item.days_left === "number" && !Number.isNaN(item.days_left)) {
+        return item.days_left;
+      }
+      const raw = (item.expiration_date || "").trim();
+      if (!raw) return null;
+
+      const match = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (!match) return null;
+
+      const expDate = new Date(
+        Number(match[1]),
+        Number(match[2]) - 1,
+        Number(match[3])
+      );
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const msPerDay = 1000 * 60 * 60 * 24;
+      return Math.round((expDate - today) / msPerDay);
+    }
+
+    function escapeAlertHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function updateExpiryAlert(items) {
+      const banner = document.getElementById("expiry-alert");
+      if (!banner) return;
+
+      const activeItems = (items || []).filter((i) => Number(i.quantity ?? 1) > 0);
+      const expired = [];
+      const soon = [];
+
+      for (const item of activeItems) {
+        const days = parseDaysLeft(item);
+        if (typeof days !== "number") continue;
+        if (days < 0) {
+          expired.push(item.item_name || "名称未設定");
+        } else if (days <= ALERT_SOON_DAYS) {
+          soon.push(item.item_name || "名称未設定");
+        }
+      }
+
+      if (!expired.length && !soon.length) {
+        banner.style.display = "none";
+        banner.innerHTML = "";
+        return;
+      }
+
+      const parts = [];
+      if (expired.length) {
+        parts.push(
+          `<p><strong>期限切れ（${expired.length}件）:</strong> ${expired
+            .map(escapeAlertHtml)
+            .join("、")}</p>`
+        );
+      }
+      if (soon.length) {
+        parts.push(
+          `<p><strong>${ALERT_SOON_DAYS}日以内に期限（${soon.length}件）:</strong> ${soon
+            .map(escapeAlertHtml)
+            .join("、")}</p>`
+        );
+      }
+
+      banner.className = expired.length ? "expiry-alert" : "expiry-alert warn-only";
+      banner.innerHTML = parts.join("");
+      banner.style.display = "block";
+    }
+
+    function readRenderedStockItems() {
+      const rows = document.querySelectorAll(".item-row");
+      return Array.from(rows).map((row) => {
+        const rawDays = row.dataset.daysLeft;
+        return {
+          id: row.dataset.itemId || "",
+          item_name: row.dataset.itemName || "名称未設定",
+          expiration_date: row.dataset.expirationDate || "",
+          quantity: Number(row.dataset.quantity ?? 0),
+          days_left: rawDays !== undefined && rawDays !== "" ? Number(rawDays) : undefined,
+        };
+      });
+    }
+
+    function refreshExpiryAlertFromDom() {
+      updateExpiryAlert(readRenderedStockItems());
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      refreshExpiryAlertFromDom();
+
+      document.querySelectorAll(".decrement-form").forEach((form) => {
+        form.addEventListener("submit", async (e) => {
+          const row = form.closest(".item-row");
+          const qtyEl = row ? row.querySelector(".item-qty") : null;
+          if (!row || !qtyEl) return;
+
+          e.preventDefault();
+          const btn = form.querySelector(".minus-btn");
+          if (btn) btn.disabled = true;
+
+          try {
+            const res = await fetch(form.action, {
+              method: "POST",
+              headers: { "X-Requested-With": "XMLHttpRequest" },
+            });
+            if (!res.ok) {
+              form.submit();
+              return;
+            }
+
+            const nextQty = Math.max(0, Number(row.dataset.quantity ?? 1) - 1);
+            row.dataset.quantity = String(nextQty);
+            qtyEl.textContent = String(nextQty);
+            if (nextQty === 0) {
+              row.remove();
+            }
+            refreshExpiryAlertFromDom();
+          } catch (err) {
+            form.submit();
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
