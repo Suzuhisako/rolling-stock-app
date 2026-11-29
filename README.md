@@ -1,40 +1,33 @@
-# 防災備蓄ストック管理 (Rolling Stock App)
+# 防災備蓄ストック管理（Rolling Stock App）
 
-A mobile-friendly disaster preparedness and household rolling-stock inventory web application built with **Flask**, **Gemini Multimodal AI**, **Cloud Firestore**, **Google Cloud Run**, **Identity-Aware Proxy (IAP)**, and **Cloud Scheduler**.
+非常食や飲料水、防災用品の「ローリングストック（日常的に消費しながら買い足す備蓄管理）」を無理なく続けるための、スマートフォン向け在庫・賞味期限管理 Web アプリケーションです。
 
-## Overview
+## 主な機能
 
-Managing emergency food, drinking water, and daily supplies often fails because expiration dates are buried in pantries or forgotten until it is too late. **Rolling Stock App** lets users snap or upload a photo of a product package on their phone, automatically extracts item details with Gemini AI, tracks stock quantities in Firestore, and sends automated Gmail reminders on key expiration milestones.
+* **スマホで「撮るだけ」簡単登録（Gemini マルチモーダル AI）**
+  * 「📷 カメラで撮影」「🖼️ 写真から選ぶ」からパッケージ画像を送ると、**Gemini 2.5 Flash** が商品名・数量・カテゴリ・賞味期限を自動抽出して入力フォームへ反映します。
+  * ドット区切り（例：`2031.11`）や年月のみの表記も自動で日付形式に正規化されます。
+* **4つのカテゴリ別在庫管理**
+  * **食料** / **水・飲料** / **生活用品** / **その他** の4カテゴリで備蓄品を整理し、消費・補充時の数量更新もワンタップで行えます。
+* **必要な節目だけに届く Gmail アラート**
+  * 毎朝 9:00（JST）の定期チェックにより、残り **14日・7日・3日・1日**（および期限当日・期限切れ）の節目を迎えた品目があるときだけ Gmail で通知します。
 
-## Key Features
+## システム構成・使用技術
 
-- **Multimodal Photo Extraction (`/api/analyze`):** Captures photos via mobile camera or photo library and uses Gemini multimodal AI to extract:
-  - `item_name` (product name from packaging)
-  - `expiration_date` (normalized to `YYYY-MM-DD` or `YYYY-MM`)
-  - `quantity` (defaults to `1` if unspecified)
-  - `category` (`食料`, `水・飲料`, `生活用品`, `その他`)
-- **Mobile-First Inventory Management:** Large, touch-friendly entry buttons, quick stock adjustments, and clear expiration tracking.
-- **Smart Milestone Email Alerts (`/jobs/expiry-check`):** Automated daily checks via Cloud Scheduler (`09:00 JST`) that send Gmail notifications only when items reach **14, 7, 3, or 1 days** before expiration (plus expired/due-today items), preventing daily alert fatigue.
-- **Dual-Layer Security:**
-  - **Identity-Aware Proxy (IAP) with Custom OAuth** protects interactive web access so only authorized Google accounts can view or edit household inventory.
-  - **OIDC Service Account Token + `X-Cron-Secret` Header** authenticates automated Cloud Scheduler runs securely without exposing public endpoints.
+| 役割 | 技術・サービス |
+| :--- | :--- |
+| **AI / 画像解析** | Gemini API（`gemini-2.5-flash`） |
+| **バックエンド** | Python / Flask / Gunicorn |
+| **ホスティング** | Google Cloud Run（`asia-northeast1`） |
+| **データベース** | Google Cloud Firestore |
+| **定期実行 / 通知** | Google Cloud Scheduler（`Asia/Tokyo`） / Gmail SMTP |
+| **セキュリティ・認証** | Identity-Aware Proxy（IAP・カスタム OAuth） / OIDC トークン認証 |
 
-## Architecture
+## ディレクトリ構成
 
 ```text
-[Mobile Browser (Authorized User)]
-        │  (Google Sign-In via IAP / Custom OAuth)
-        ▼
-[Cloud Run: Flask Web App (asia-northeast1)]
-   ├── POST /api/analyze ──► [Gemini Multimodal API] (Image → JSON extraction)
-   ├── POST /items       ──► [Cloud Firestore]       (Inventory persistence)
-   └── POST /jobs/expiry-check ──► [Gmail SMTP]      (14 / 7 / 3 / 1-day alerts)
-        ▲
-        │  (OIDC Token + X-Cron-Secret, Daily 09:00 JST)
-[Cloud Scheduler: rolling-stock-expiry-daily]
-
-Tech StackBackend: Python, Flask, GunicornAI / ML: Google GenAI SDK (google-genai) / Gemini Multimodal APIDatabase: Google Cloud FirestoreHosting & Automation: Google Cloud Run, Google Cloud SchedulerSecurity: Google Cloud Identity-Aware Proxy (IAP), IAM Service Accounts, OIDC TokensNotifications: Gmail SMTP (App Password)Environment Variables (Cloud Run)Configure the following environment variables on the Cloud Run service:VariableDescriptionGMAIL_SENDERGmail address used to send expiry alertsGMAIL_APP_PASSWORD16-character Google App PasswordALERT_RECIPIENTDestination email address for notificationsCRON_SECRETShared secret validated against the X-Cron-Secret headerDeployment & OperationsDeploy to Cloud RunBashgcloud run deploy rolling-stock-app \
-  --source . \
-  --region=asia-northeast1
-Trigger Manual Expiry CheckBashgcloud scheduler jobs run rolling-stock-expiry-daily \
-  --location=asia-northeast1
+rolling-stock-app/
+├── main.py              # Flask アプリ本体（UI・Firestore連携・Gemini画像解析・通知エンドポイント）
+├── requirements.txt     # Python 依存パッケージ一覧
+├── Dockerfile           # Cloud Run デプロイ用コンテナ定義
+└── README.md            # 本ドキュメント
