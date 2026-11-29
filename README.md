@@ -59,7 +59,7 @@ pip install -r requirements.txt
 PowerShell
 python main.py
 
-ブラウザで http://localhost:8080 にアクセスして動作確認を行います。
+#### ブラウザで http://localhost:8080 にアクセスして動作確認を行います。
 
 ---
 
