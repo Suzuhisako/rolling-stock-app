@@ -36,9 +36,9 @@ rolling-stock-app/
 ## 環境変数
 ## 本番環境（Google Cloud Run）では、以下の環境変数を設定して動作します。
 
-**GOOGLE_CLOUD_PROJECT：Google Cloud プロジェクト ID
+ -**GOOGLE_CLOUD_PROJECT：Google Cloud プロジェクト ID
 
-GOOGLE_CLOUD_LOCATION：Vertex AI / Gemini のリージョン（例：us-central1 または asia-northeast1）
+-**GOOGLE_CLOUD_LOCATION：Vertex AI / Gemini のリージョン（例：us-central1 または asia-northeast1）
 
 FIRESTORE_DATABASE：Firestore データベース名（デフォルト：(default)）
 
