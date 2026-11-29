@@ -34,7 +34,7 @@ rolling-stock-app/
 
 ```
 ## 環境変数
-## 本番環境（Google Cloud Run）では、以下の環境変数を設定して動作します。
+### 本番環境（Google Cloud Run）では、以下の環境変数を設定して動作します。
 
  - GOOGLE_CLOUD_PROJECT：Google Cloud プロジェクト ID
 
@@ -46,23 +46,22 @@ rolling-stock-app/
 
  - GMAIL_USER / GMAIL_APP_PASSWORD / ALERT_TO_EMAIL：賞味期限アラート送信用の Gmail 設定（Secret Manager / 環境変数で管理）
 
-セットアップ（ローカル実行）
-仮想環境の作成と依存パッケージのインストール
+## セットアップ（ローカル実行）
+### 仮想環境の作成と依存パッケージのインストール
 
 PowerShell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-アプリの起動
+
+### アプリの起動
 
 PowerShell
 python main.py
+
 ブラウザで http://localhost:8080 にアクセスして動作確認を行います。
 
-
 ---
-
-GitHub のリポジトリページで `README.md` を開き、右上の鉛筆アイコン（Edit this file）から内容を
 
 ##  ライセンス 
 
