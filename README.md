@@ -50,6 +50,7 @@ rolling-stock-app/
 ### 仮想環境の作成と依存パッケージのインストール
 
 PowerShell
+
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -57,6 +58,7 @@ pip install -r requirements.txt
 ### アプリの起動
 
 PowerShell
+
 python main.py
 
 #### ブラウザで http://localhost:8080 にアクセスして動作確認を行います。
