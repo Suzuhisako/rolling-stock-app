@@ -32,7 +32,7 @@ rolling-stock-app/
 ├── Dockerfile           # Cloud Run デプロイ用コンテナ定義
 └── README.md            # 本ドキュメント
 
----
+```
 
 ##  ライセンス 
 
