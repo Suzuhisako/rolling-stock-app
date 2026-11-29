@@ -31,3 +31,9 @@ rolling-stock-app/
 ├── requirements.txt     # Python 依存パッケージ一覧
 ├── Dockerfile           # Cloud Run デプロイ用コンテナ定義
 └── README.md            # 本ドキュメント
+
+---
+
+##  ライセンス 
+
+- **このプロジェクトはオープンソースであり、MITライセンスの下で公開されています。**
