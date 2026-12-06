@@ -2,9 +2,16 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  
+
+ 
+  <meta name="theme-color" content="#2e7d32">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="備蓄管理">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
   
-  <title>防災備蓄ストック管理（最小構成）</title>
+  <title>防災備蓄ストック管理</title>
   <style>
     body { font-family: sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; background: #f7f8fa; color: #222; }
     .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
@@ -442,6 +449,13 @@
         });
       });
     });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/static/sw.js');
+      });
+    }
   </script>
 </body>
 </html>
