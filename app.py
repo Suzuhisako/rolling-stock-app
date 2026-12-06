@@ -30,7 +30,7 @@ AGENT_ENGINE_LOCATION = os.environ.get("AGENT_ENGINE_LOCATION", "us-central1")
 AGENT_ENGINE_RESOURCE = os.environ.get("AGENT_ENGINE_RESOURCE", "").strip()
 
 DEFAULT_OWNER_EMAIL = (
-    os.environ.get("ALERT_RECIPIENT") or "tabei_h@jcom.home.ne.jp"
+    os.environ.get("ALERT_RECIPIENT") or "xxxxxxxxxxxx@xxxxx.ne.jp"
 ).strip().lower()
 
 _db: firestore.Client | None = None
@@ -446,14 +446,14 @@ def _owner_to_line_user_id(owner_email: str) -> str:
     """Map owner_email (or fallback) to a LINE userId (U...)."""
     normalized = (owner_email or "").strip().lower()
     my_id = os.environ.get("LINE_USER_ID_ME", "").strip()
-    daughter_id = os.environ.get("LINE_USER_ID_DAUGHTER", "").strip()
+    daughter_id = os.environ.get("LINE_USER_ID_XXXXXX", "").strip()
 
     my_email = os.environ.get("OWNER_EMAIL_ME", DEFAULT_OWNER_EMAIL).strip().lower()
-    daughter_email = os.environ.get("OWNER_EMAIL_DAUGHTER", "").strip().lower()
+    xxxxxx_email = os.environ.get("OWNER_EMAIL_XXXXXX", "").strip().lower()
 
     if my_email and normalized == my_email:
         return my_id
-    if daughter_email and normalized == daughter_email:
+    if xxxxxx_email and normalized == daughter_email:
         return daughter_id
 
     # Fallback to primary owner's LINE userId if unmapped
