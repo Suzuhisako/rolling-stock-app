@@ -156,7 +156,7 @@ def upsert_rolling_stock(
 
 root_agent = LlmAgent(
     name="rolling_stock_agent",
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     description="防災備蓄品（item_name, expiration_date, quantity, category）の照会・数量増減・登録・画像読み取りを支援するエージェント",
     instruction=(
         "あなたは防災備蓄品の在庫管理を支援するアシスタントです。"
