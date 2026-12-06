@@ -446,18 +446,18 @@ def _owner_to_line_user_id(owner_email: str) -> str:
     """Map owner_email (or fallback) to a LINE userId (U...)."""
     normalized = (owner_email or "").strip().lower()
     my_id = os.environ.get("LINE_USER_ID_ME", "").strip()
-    daughter_id = os.environ.get("LINE_USER_ID_XXXXXX", "").strip()
+    xxxxxx_id = os.environ.get("LINE_USER_ID_XXXXXX", "").strip()
 
     my_email = os.environ.get("OWNER_EMAIL_ME", DEFAULT_OWNER_EMAIL).strip().lower()
     xxxxxx_email = os.environ.get("OWNER_EMAIL_XXXXXX", "").strip().lower()
 
     if my_email and normalized == my_email:
         return my_id
-    if xxxxxx_email and normalized == daughter_email:
-        return daughter_id
+    if xxxxxx_email and normalized == xxxxxx_email:
+        return xxxxxx_id
 
     # Fallback to primary owner's LINE userId if unmapped
-    return my_id or daughter_id
+    return my_id or xxxxxx_id
 
 
 def _send_line_push(line_user_id: str, text: str) -> None:
